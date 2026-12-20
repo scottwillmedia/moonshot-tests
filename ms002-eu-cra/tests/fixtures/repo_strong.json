@@ -1,0 +1,50 @@
+{
+ "meta": {
+  "full_name": "example/strong-product",
+  "html_url": "https://github.com/example/strong-product",
+  "default_branch": "main",
+  "description": "x",
+  "stargazers_count": 10,
+  "license": {
+   "spdx_id": "Apache-2.0"
+  },
+  "pushed_at": "2026-12-10T10:00:00Z"
+ },
+ "paths": [
+  "SECURITY.md",
+  "README.md",
+  "LICENSE",
+  "CHANGELOG.md",
+  "go.mod",
+  "go.sum",
+  "sbom.cdx.json",
+  ".github/dependabot.yml",
+  ".github/workflows/ci.yml",
+  ".github/workflows/codeql.yml",
+  "main.go"
+ ],
+ "releases": [
+  {
+   "tag_name": "v1.3.0",
+   "published_at": "2026-12-01T00:00:00Z",
+   "body": "Security: fixes CVE-2026-1234. Bug fixes.",
+   "draft": false
+  },
+  {
+   "tag_name": "v1.2.0",
+   "published_at": "2026-10-01T00:00:00Z",
+   "body": "Features",
+   "draft": false
+  }
+ ],
+ "tags": [
+  {
+   "name": "v1.3.0"
+  }
+ ],
+ "contents": {
+  "SECURITY.md": "# Security Policy\n\nPlease report vulnerabilities privately via GitHub security advisories or email security@example.com. We acknowledge reports within 24 hours and triage actively exploited vulnerabilities for ENISA reporting.\n",
+  ".github/workflows/ci.yml": "name: ci\non: [push]\njobs:\n  test:\n    steps:\n      - run: go test ./...\n",
+  ".github/workflows/codeql.yml": "name: CodeQL\njobs:\n  analyze:\n    steps:\n      - uses: github/codeql-action/init@v3\n"
+ }
+}

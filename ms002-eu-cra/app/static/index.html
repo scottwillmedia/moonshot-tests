@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free EU Cyber Resilience Act (CRA) GitHub Repo Readiness Scanner</title>
+<meta name="description" content="Paste a public GitHub repo and get a free EU CRA Annex I readiness score, gap checklist and JSON report. Checks SECURITY.md, SBOM, dependency updates, CI security scanning, releases and 24h ENISA reporting readiness.">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--ink:#e8edf6;--muted:#9aa8c0;--line:#22304a;--acc:#4f9cf9;--ok:#2fbf71;--warn:#f0b429;--bad:#ef5b5b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+header h1{font-size:1.9rem;margin:.2em 0}.sub{color:var(--muted);max-width:760px}
+.pill{display:inline-block;font-size:.8rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:20px}
+form.scan{display:flex;gap:10px;flex-wrap:wrap}input[type=text],input[type=email]{flex:1;min-width:240px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0a1120;color:var(--ink);font-size:1rem}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:1rem}
+.primary{background:var(--acc);color:#04101f}.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:#ffb4b4;margin-top:10px}.muted{color:var(--muted)}.small{font-size:.86rem}
+.scorebox{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.score{font-size:3.2rem;font-weight:800}.score small{font-size:1.1rem;color:var(--muted)}
+.bar{height:10px;background:#0a1120;border-radius:6px;overflow:hidden;flex:1;min-width:200px}.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.93rem}td,th{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.st{font-weight:700;white-space:nowrap}.st.pass{color:var(--ok)}.st.partial{color:var(--warn)}.st.fail{color:var(--bad)}
+.clause{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;color:var(--muted)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:#0e1729}
+.plan h3{margin:.1em 0}.price{font-size:1.8rem;font-weight:800}.plan ul{padding-left:18px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:22px}
+.hidden{display:none}.hp{position:absolute;left:-9999px}
+footer{margin-top:34px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="pill">Free</span><span class="pill">Public repos</span><span class="pill">No sign-up</span>
+  <h1>EU Cyber Resilience Act: GitHub repo readiness scanner</h1>
+  <p class="sub">The CRA's 24-hour ENISA vulnerability reporting duties have applied since 11&nbsp;September&nbsp;2026, and full Annex&nbsp;I compliance (technical file, SBOM, CE marking) applies from 11&nbsp;December&nbsp;2027. Paste any public GitHub repository to get an instant readiness score (0–100) and a gap checklist mapped to CRA Annex&nbsp;I clauses.</p>
+</header>
+
+<section class="card">
+  <form class="scan" id="scanForm">
+    <input type="text" id="repo" placeholder="owner/repo or https://github.com/owner/repo" aria-label="GitHub repository" autocomplete="off">
+    <button class="primary" type="submit" id="scanBtn">Scan repository</button>
+    <button class="ghost" type="button" id="sampleBtn">Try sample repo ({{SAMPLE_REPO}})</button>
+  </form>
+  <div class="err hidden" id="err"></div>
+  <p class="muted small">We read only public repository metadata and files through GitHub's public API. Nothing is stored from your repository except its name and score, which we use for anonymous usage counts.</p>
+</section>
+
+<section class="card hidden" id="report">
+  <div class="scorebox">
+    <div><div class="muted small" id="rRepo"></div><div class="score"><span id="rScore">0</span><small>/100</small></div><div id="rGrade" class="muted"></div></div>
+    <div class="bar"><i id="rBar"></i></div>
+    <div><a id="dlJson" class="ghost" style="text-decoration:none;padding:10px 14px;border-radius:10px;display:inline-block" download>Download JSON report</a></div>
+  </div>
+  <p class="small" id="rEnisa"></p>
+  <table id="rTable"><thead><tr><th>Check</th><th>Status</th><th>Points</th><th>Evidence &amp; recommendation</th></tr></thead><tbody></tbody></table>
+  <p class="muted small" id="rDisc"></p>
+</section>
+
+<section class="card" id="pricing">
+  <h2 style="margin-top:0">Go beyond the free score</h2>
+  <p class="muted">The free scan shows where a public repo stands. The planned paid plans are for teams that ship products into the EU and need the documentation itself. They are <strong>not available yet</strong>: tell us if you want early access, and that tells us whether to build them.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Pro</h3><div class="price">$99<span class="muted" style="font-size:1rem">/mo</span></div>
+      <ul><li>Automated CycloneDX/SPDX SBOM + VEX</li><li>Annex I Technical File (versioned PDF/Markdown + JSON)</li><li>24h ENISA early-warning alert drafts</li><li>Up to 5 private repos</li></ul>
+      <button class="primary intent" data-tier="pro">Automated SBOM + VEX + Annex I Technical File: $99/mo Pro</button>
+    </div>
+    <div class="plan">
+      <h3>Team</h3><div class="price">$249<span class="muted" style="font-size:1rem">/mo</span></div>
+      <ul><li>Everything in Pro</li><li>Unlimited repos</li><li>5-year compliance archive</li><li>Audit-ready bundle for EU importers/distributors</li></ul>
+      <button class="ghost intent" data-tier="team">Join Team waitlist: $249/mo</button>
+    </div>
+  </div>
+</section>
+
+<footer>Independent tool, not affiliated with the European Commission or ENISA. Results are an automated readiness indicator based on public repository artifacts, not legal advice or a compliance certification under Regulation (EU) 2024/2847.</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box">
+    <h3 id="mTitle" style="margin-top:0">Get early access</h3>
+    <p class="muted small" id="mText"></p>
+    <form id="emailForm">
+      <input class="hp" type="text" id="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="email" id="email" placeholder="Work email" required aria-label="Email">
+        <button class="primary" type="submit">Notify me</button>
+      </div>
+    </form>
+    <div class="err hidden" id="mErr"></div>
+    <p class="small hidden" id="mOk" style="color:var(--ok)">Thanks. We'll email you when this plan is available. No payment has been taken.</p>
+    <p style="text-align:right;margin-bottom:0"><button class="ghost" id="mClose" type="button">Close</button></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var lastRepo = null, tier = "pro";
+  var $ = function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function showErr(msg){$("err").textContent = msg; $("err").classList.remove("hidden")}
+  async function doScan(repo, sample){
+    $("err").classList.add("hidden");
+    $("scanBtn").disabled = true; $("sampleBtn").disabled = true;
+    try{
+      var r = await fetch("/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({repo:repo,sample:!!sample})});
+      var d = await r.json();
+      if(!r.ok){showErr(d.error||"Scan failed."); return}
+      render(d);
+    }catch(e){showErr("Network error. Please try again.")}
+    finally{$("scanBtn").disabled=false;$("sampleBtn").disabled=false}
+  }
+  function render(d){
+    lastRepo = d.repository;
+    $("report").classList.remove("hidden");
+    $("rRepo").innerHTML = '<a href="'+esc(d.repository_url)+'" rel="noopener" target="_blank">'+esc(d.repository)+'</a> · branch '+esc(d.default_branch)+(d.scan_type==="sample"?" · sample":"");
+    $("rScore").textContent = d.score;
+    $("rGrade").textContent = d.grade+" · "+d.summary.pass+" pass / "+d.summary.partial+" partial / "+d.summary.fail+" missing";
+    var col = d.score>=80?"var(--ok)":d.score>=55?"var(--warn)":"var(--bad)";
+    $("rBar").style.width = d.score+"%"; $("rBar").style.background = col;
+    var en = {signals_present:"Signals found: disclosure policy, reporting contact and response-time language.",partial:"Partial: a policy or contact exists, but response-time / incident handling is not clearly documented.",missing:"Missing: no disclosure policy or reporting contact found."};
+    $("rEnisa").innerHTML = "<strong>24h ENISA reporting readiness (Art. 14):</strong> "+esc(en[d.enisa_24h_readiness]||"");
+    var tb = $("rTable").querySelector("tbody"); tb.innerHTML = "";
+    d.checks.forEach(function(c){
+      var tr = document.createElement("tr");
+      var ev = (c.evidence||[]).map(esc).join("<br>");
+      if(c.recommendation) ev += '<br><span class="muted">Fix: '+esc(c.recommendation)+'</span>';
+      var cl = c.clauses.map(function(x){return '<span class="clause">'+esc(x)+'</span>'}).join("");
+      tr.innerHTML = "<td><strong>"+esc(c.title)+"</strong><br>"+cl+"</td><td class='st "+esc(c.status)+"'>"+esc(c.status)+"</td><td>"+c.points+"/"+c.weight+"</td><td class='small'>"+ev+"</td></tr>";
+      tb.appendChild(tr);
+    });
+    $("rDisc").textContent = d.disclaimer + (d.tree_truncated?" (Large repository: file tree was truncated by GitHub, so some files may be missed.)":"");
+    var blob = new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
+    var a = $("dlJson"); if(a._url) URL.revokeObjectURL(a._url);
+    a._url = URL.createObjectURL(blob); a.href = a._url; a.download = "cra-readiness-"+d.repository.replace("/","-")+".json";
+    $("report").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("scanForm").addEventListener("submit",function(e){e.preventDefault(); var v=$("repo").value.trim(); if(!v){showErr("Enter a repository first, or try the sample.");return} doScan(v,false)});
+  $("sampleBtn").addEventListener("click",function(){doScan("",true)});
+  document.querySelectorAll(".intent").forEach(function(b){
+    b.addEventListener("click",function(){
+      tier = b.getAttribute("data-tier");
+      fetch("/api/intent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tier:tier,repo:lastRepo})}).catch(function(){});
+      $("mTitle").textContent = tier==="team" ? "Team ($249/mo): early access" : "Pro ($99/mo): early access";
+      $("mText").textContent = "This plan isn't available yet and nothing will be charged. Leave your email if you'd like to be notified when it launches.";
+      $("mOk").classList.add("hidden"); $("mErr").classList.add("hidden"); $("email").value="";
+      $("modal").classList.add("open"); setTimeout(function(){$("email").focus()},50);
+    });
+  });
+  $("emailForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    try{
+      var r = await fetch("/api/email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,tier:tier,repo:lastRepo,company:$("company").value})});
+      var d = await r.json();
+      if(!r.ok){$("mErr").textContent=d.error||"Could not save.";$("mErr").classList.remove("hidden");return}
+      $("mOk").classList.remove("hidden");
+    }catch(x){$("mErr").textContent="Network error.";$("mErr").classList.remove("hidden")}
+  });
+  $("mClose").addEventListener("click",function(){$("modal").classList.remove("open")});
+  $("modal").addEventListener("click",function(e){if(e.target===$("modal"))$("modal").classList.remove("open")});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+ "meta": {
+  "full_name": "example/weak-app",
+  "html_url": "https://github.com/example/weak-app",
+  "default_branch": "main",
+  "description": null,
+  "stargazers_count": 1,
+  "license": null,
+  "pushed_at": "2026-11-01T10:00:00Z"
+ },
+ "paths": [
+  "README.md",
+  "package.json",
+  "index.js",
+  ".github/workflows/test.yml"
+ ],
+ "releases": [],
+ "tags": [],
+ "contents": {
+  ".github/workflows/test.yml": "name: test\non: [push]\njobs:\n  t:\n    steps:\n      - run: npm test\n"
+ }
+}

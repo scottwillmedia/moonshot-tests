@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free ADA Title II PDF Accessibility Checker (WCAG 2.1 AA / PDF/UA)</title>
+<meta name="description" content="Free checker for city, county and school PDFs: tagged PDF, structure tree, language, title, headings, alt text, scanned pages, form tooltips and bookmarks. Checks the first 5 pages free.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">Cedar &amp; Comet Accessibility Lab <span class="tag">Free demand-test tool</span></p>
+    <h1>Free ADA Title II PDF Accessibility Checker</h1>
+    <p class="lede">Upload a municipal, county or school PDF and see which <strong>WCAG 2.1 AA / PDF/UA</strong> structural checks it passes or fails. First 5 pages free, no sign-up.</p>
+    <p class="deadline">ADA Title II web &amp; document rule: compliance date <strong>April 26, 2027</strong> for state and local governments serving 50,000+ people (April 26, 2028 for smaller entities).</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="card" aria-labelledby="scan-h">
+    <h2 id="scan-h">Check a PDF</h2>
+    <form id="upload-form">
+      <label for="pdf" class="filelabel">Choose a PDF (max 15 MB)</label>
+      <input id="pdf" name="file" type="file" accept="application/pdf,.pdf">
+      <div class="actions">
+        <button type="submit" class="btn primary" id="scan-btn">Scan PDF</button>
+        <button type="button" class="btn secondary" id="sample-btn">Try Sample Municipal Agenda PDF</button>
+        <a class="small" href="/sample.pdf" download>Download the sample</a>
+      </div>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="report" class="card hidden" aria-labelledby="report-h" tabindex="-1">
+    <h2 id="report-h">Accessibility report</h2>
+    <div id="summary"></div>
+    <div class="tablewrap">
+    <table id="checks">
+      <caption class="sr">Check results</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Severity</th><th scope="col">Finding &amp; fix</th><th scope="col">WCAG / PDF/UA</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <p><button type="button" class="btn secondary" id="dl-btn">Download JSON report</button></p>
+    <p class="disclaimer" id="disclaimer"></p>
+
+    <div class="cta" aria-labelledby="cta-h">
+      <h3 id="cta-h">Need the failing PDFs fixed, not just flagged?</h3>
+      <p>This free checker reports problems. We are building automated remediation that fixes tags, reading order, alt text and OCR, and re-checks the result. <strong>Nothing is for sale yet and no payment is taken.</strong> Tell us if you would want one of these:</p>
+      <div class="actions">
+        <button type="button" class="btn primary intent" data-tier="batch_49">$49 Batch Remediation Pack <span class="small">(100 pages, planned)</span></button>
+        <button type="button" class="btn primary intent" data-tier="unlimited_149">$149/mo Unlimited Municipal Plan <span class="small">(planned)</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">What the checker inspects</h2>
+    <ul class="cols">
+      <li>Tagged PDF flag (<code>/MarkInfo /Marked</code>)</li>
+      <li>Structure tree (<code>/StructTreeRoot</code>)</li>
+      <li>Document language (<code>/Lang</code>)</li>
+      <li>Title and <code>/DisplayDocTitle</code></li>
+      <li>Heading structure (H1&ndash;H6) and skipped levels</li>
+      <li>Figure alt text (<code>/Figure /Alt</code>)</li>
+      <li>Scanned / image-only pages without text</li>
+      <li>Form field tooltips (<code>/TU</code>)</li>
+      <li>Bookmarks / outlines</li>
+      <li>Page count (first 5 pages on the free check)</li>
+    </ul>
+    <p class="disclaimer">This is an automated structural pre-check. It does not certify PDF/UA or WCAG conformance; confirm with veraPDF and manual assistive-technology testing. Uploaded PDFs are scanned in memory and not stored; we keep anonymous usage counts (scan events, button clicks) to measure demand.</p>
+  </section>
+</main>
+
+<footer class="wrap"><p>Not affiliated with the U.S. Department of Justice. Deadline information is summarized from public sources; verify against the official rule.</p></footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-h">
+  <div class="modal-box">
+    <h2 id="modal-h">Join early access</h2>
+    <p id="modal-tier"></p>
+    <p>Leave your email to request priority remediation or early access. We only use it to contact you about this tool. No payment is taken.</p>
+    <form id="email-form">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" required autocomplete="email">
+      <label for="org">Organization type (optional)</label>
+      <select id="org" name="org_type">
+        <option value="">Select…</option>
+        <option>City / county / state government</option>
+        <option>School district / public college</option>
+        <option>Web agency serving public sector</option>
+        <option>Other</option>
+      </select>
+      <p id="email-status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="submit" class="btn primary">Request early access</button>
+        <button type="button" class="btn secondary" id="close-modal">Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/static/app.js"><\/script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU Battery Passport Annex XIII Checker & QR Generator (free) — Feb 18, 2027</title>
+<meta name="description" content="Free checker for the EU Digital Battery Passport (Regulation (EU) 2023/1542, Article 77 and Annex XIII). Get a readiness score, gap checklist by access tier, GS1 Digital Link QR code and JSON-LD.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Regulation (EU) 2023/1542 · Article 77 · Annex XIII</p>
+    <h1>EU Battery Passport Annex XIII Checker &amp; Sample QR Generator</h1>
+    <p class="lead">From <strong>18 February 2027</strong>, every LMT battery, industrial battery &gt;2&nbsp;kWh and EV battery placed on the EU market needs a digital battery passport reachable by QR code. Check your data against the Annex&nbsp;XIII fields, see exactly what is missing, and download a sample GS1 Digital Link QR code and JSON-LD passport.</p>
+    <p class="deadline" id="deadline"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="form" type="button">Form</button>
+      <button class="tab" data-tab="json" type="button">Paste JSON</button>
+    </div>
+
+    <div class="samples">
+      <span>Try it:</span>
+      <button type="button" class="btn secondary" id="load-ev">Load Sample EV / Industrial &gt;2kWh Battery</button>
+      <button type="button" class="btn ghost" id="load-ind">Load sample industrial battery with gaps</button>
+    </div>
+
+    <div id="tab-form">
+      <form id="battery-form" novalidate></form>
+    </div>
+    <div id="tab-json" hidden>
+      <label for="json-input">Paste your battery data as a JSON object using the field keys (the sample buttons fill this in too).</label>
+      <textarea id="json-input" rows="16" spellcheck="false" placeholder='{"battery_category": "LMT", "gtin": "...", "serial_number": "..."}'></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="run">Check Annex XIII readiness</button>
+      <button type="button" class="btn ghost" id="clear">Clear</button>
+      <span id="form-error" class="error" role="alert"></span>
+    </div>
+  </section>
+
+  <section class="card" id="results" hidden>
+    <div class="score-row">
+      <div class="score" id="score-box"><span id="score">–</span><small>/100</small></div>
+      <div>
+        <h2>Annex XIII Readiness Score</h2>
+        <p id="score-summary"></p>
+        <div class="tier-bars" id="tier-bars"></div>
+      </div>
+    </div>
+
+    <div id="warnings"></div>
+
+    <h3>Missing-field remediation checklist</h3>
+    <div id="checklist"></div>
+
+    <h3>Sample GS1 Digital Link QR code &amp; JSON-LD passport</h3>
+    <div class="downloads" id="downloads"></div>
+
+    <details>
+      <summary>View JSON-LD Digital Product Passport</summary>
+      <pre id="jsonld-preview"></pre>
+    </details>
+  </section>
+
+  <section class="card cta">
+    <h2>Need production passports, not just a check?</h2>
+    <p><strong>$199/mo Hosted Battery Passports &amp; Bulk QR API (No Enterprise Sales Call)</strong></p>
+    <p class="muted">Planned self-serve plan for SMB brands and importers: hosted passport pages at a persistent link, serialized QR codes per battery, supplier data intake and Annex XIII validation. Nothing is charged on this page; we are measuring interest before building it.</p>
+    <div class="actions">
+      <button type="button" class="btn primary paid" data-tier="smb_199">Get hosted passports — $199/mo (No Enterprise Sales Call)</button>
+      <button type="button" class="btn secondary paid" data-tier="importer_499">Importer / OEM plan — $499/mo</button>
+    </div>
+  </section>
+
+  <section class="card small">
+    <h3>What this checks</h3>
+    <p>Fields are mapped to Annex XIII of Regulation (EU) 2023/1542: point 1 (public, including the Annex VI Part A label data, carbon footprint, recycled content, performance and durability, EU declaration of conformity and waste-battery information), points 2 and 4 (legitimate interest) and point 3 (authorities). The QR code encodes a GS1 Digital Link URI of the form <code>/01/&lt;GTIN&gt;/21/&lt;serial&gt;</code>.</p>
+    <p class="muted">This free tool is a readiness aid, not legal advice, a conformity assessment or an official EU registry. Detailed rules (for example the carbon footprint methodology and performance classes, and access rights for "persons with a legitimate interest") depend on EU delegated and implementing acts; confirm the current requirements for your battery category. Data you submit is processed on this server to generate your result and is not sold.</p>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="close" id="modal-close" aria-label="Close">×</button>
+    <h2 id="modal-title">Hosted Battery Passports — early access</h2>
+    <p id="modal-text">Leave your work email and we will let you know when the <strong>$199/mo</strong> self-serve hosted passports and bulk QR API open. No sales call, no payment now.</p>
+    <form id="email-form">
+      <label for="email">Work email</label>
+      <input type="email" id="email" required placeholder="you@company.com" autocomplete="email">
+      <label for="company">Company / battery type (optional)</label>
+      <input type="text" id="company" placeholder="e.g. e-bike brand, LMT batteries">
+      <button type="submit" class="btn primary">Notify me</button>
+      <p id="email-msg" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<footer class="wrap muted">Free demand-test tool · $0 · Not affiliated with the European Commission or GS1.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
