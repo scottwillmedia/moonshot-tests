@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StatementHonest">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESC}}">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f3d3e'/><path d='M18 34l10 10 18-22' stroke='%237ee0b8' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body data-bank="{{BANK_SLUG}}">
+<header class="top">
+  <a class="brand" href="/"><span class="logo">✓</span> StatementHonest</a>
+  <nav><a href="#how">How it works</a><a href="#banks">Banks</a><a href="#pricing">Pricing</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="eyebrow">Free 3-page preview · No signup · No subscription</p>
+  <h1>{{H1}}</h1>
+  <p class="lead">Upload a bank statement PDF and get clean <b>CSV</b>, <b>QuickBooks Online (.QBO)</b> and <b>Xero CSV</b>.
+  Every conversion shows the math: <b>Opening Balance + Credits − Debits = Closing Balance</b>. If a line is missed, you see the exact penny difference.</p>
+
+  <div class="privacy" role="note">
+    <span class="lock">🔒</span>
+    <div><b>In-memory only — your PDF is parsed in RAM and immediately discarded, never stored on disk or sent to third-party AI.</b>
+    <span>No account needed. We keep only anonymous usage counts (e.g. number of uploads).</span></div>
+  </div>
+
+  <div class="uploader card" id="dropzone">
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div class="dz-inner">
+      <div class="dz-icon">📄</div>
+      <p class="dz-title">Drag &amp; drop your bank statement PDF here</p>
+      <p class="dz-sub">or</p>
+      <div class="dz-actions">
+        <button class="btn primary" id="choose" type="button">Choose PDF</button>
+        <button class="btn ghost" id="sample" type="button">Try a sample bank statement</button>
+      </div>
+      <p class="dz-fine">Text-based PDFs from online banking · up to 15 MB · first 3 pages free · <a href="/sample.pdf" target="_blank" rel="noopener">download the sample PDF</a></p>
+    </div>
+    <div class="status" id="status" hidden></div>
+  </div>
+</section>
+
+<section id="results" class="results" hidden>
+  <div id="badge" class="badge"></div>
+
+  <div class="card" id="summary-card">
+    <div class="sum-head">
+      <h2>Statement summary</h2>
+      <span class="pill" id="bank-pill"></span>
+    </div>
+    <div class="equation" id="equation"></div>
+    <p class="muted" id="preview-note"></p>
+  </div>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="txns" role="tab">Transactions</button>
+      <button class="tab" data-tab="csv" role="tab">CSV</button>
+      <button class="tab" data-tab="qbo" role="tab">QuickBooks (.QBO)</button>
+      <button class="tab" data-tab="xero" role="tab">Xero CSV</button>
+    </div>
+    <div class="tabpane" id="pane-txns">
+      <div class="table-wrap"><table id="txn-table"><thead><tr><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="tabpane" id="pane-csv" hidden><pre class="code" id="pre-csv"></pre></div>
+    <div class="tabpane" id="pane-qbo" hidden><pre class="code" id="pre-qbo"></pre></div>
+    <div class="tabpane" id="pane-xero" hidden><pre class="code" id="pre-xero"></pre></div>
+    <div class="downloads">
+      <span>Download free preview:</span>
+      <button class="btn small" data-dl="csv" type="button">⬇ CSV</button>
+      <button class="btn small" data-dl="qbo" type="button">⬇ QuickBooks .QBO</button>
+      <button class="btn small" data-dl="xero" type="button">⬇ Xero CSV</button>
+    </div>
+    <div id="flags" class="flags" hidden></div>
+  </div>
+
+  <div class="card upsell">
+    <h2>Need the full statement?</h2>
+    <p>The free preview converts the first 3 pages. Full statements (unlimited pages), batch conversion and scanned-PDF OCR are part of early access below.</p>
+    <button class="btn primary intent" data-tier="single_5" type="button">Convert full statement — $5</button>
+  </div>
+</section>
+
+{{BANK_BLOCK}}
+
+<section id="how" class="grid3">
+  <div class="card"><h3>1. Upload</h3><p>Drag in a statement PDF from Chase, TD, RBC, Bank of America, Wells Fargo, BMO or most other banks.</p></div>
+  <div class="card"><h3>2. Check the proof</h3><p>We recompute <b>opening + credits − debits</b> and compare it with the closing balance, to the penny. Green means it reconciles.</p></div>
+  <div class="card"><h3>3. Export</h3><p>Download CSV, QuickBooks Online Web Connect (.QBO / OFX) or Xero's bank statement CSV format.</p></div>
+</section>
+
+<section id="banks" class="card banks">
+  <h2>Supported bank statement formats</h2>
+  <p>StatementHonest reads common North American statement layouts: signed amount columns, separate debit/credit (withdrawal/deposit) columns, running balances, section-based layouts and multi-page statements.</p>
+  <div class="table-wrap"><table class="bank-table">
+    <thead><tr><th>Bank</th><th>Typical layout</th><th>Date style</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/banks/chase">Chase</a></td><td>Signed Amount + Balance; Beginning/Ending Balance summary</td><td>MM/DD</td></tr>
+      <tr><td><a href="/banks/td">TD Canada Trust / TD Bank</a></td><td>Withdrawals / Deposits / Balance columns</td><td>NOV 03</td></tr>
+      <tr><td><a href="/banks/rbc">RBC Royal Bank</a></td><td>Withdrawals / Deposits / Balance, multi-line descriptions</td><td>26 Sep</td></tr>
+      <tr><td><a href="/banks/bank-of-america">Bank of America (BofA)</a></td><td>Sections: Deposits and other additions / Withdrawals and other subtractions</td><td>MM/DD/YY</td></tr>
+      <tr><td><a href="/banks/wells-fargo">Wells Fargo</a></td><td>Deposits/Credits, Withdrawals/Debits, Ending daily balance</td><td>MM/DD</td></tr>
+      <tr><td><a href="/banks/bmo">BMO</a></td><td>Debit / Credit / Balance columns</td><td>Oct. 30</td></tr>
+      <tr><td>Other banks &amp; credit unions</td><td>Generic tabular statements with Date, Description and Amount or Debit/Credit columns</td><td>YYYY-MM-DD, MM/DD/YYYY…</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">Bank pages: {{BANK_LINKS}}</p>
+  <p class="muted">Scanned or photographed statements (image-only PDFs) aren't supported in the free preview yet — you'll get a clear message instead of wrong numbers.</p>
+</section>
+
+<section id="pricing" class="pricing">
+  <h2>Honest pricing: zero subscription</h2>
+  <p class="muted">Many PDF-to-CSV converters are monthly or annual subscriptions, and some reviewers report trouble cancelling. Statement conversion is usually a monthly or tax-time task — so we charge per statement.</p>
+  <div class="plans">
+    <div class="card plan">
+      <h3>Free preview</h3><p class="price">$0</p>
+      <ul><li>First 3 pages</li><li>Balance-proof badge</li><li>CSV, QBO &amp; Xero preview + download</li></ul>
+    </div>
+    <div class="card plan featured">
+      <h3>One statement</h3><p class="price">$5 <small>/ statement</small></p>
+      <ul><li>Unlimited pages</li><li>All export formats</li><li>No subscription, ever</li></ul>
+      <button class="btn primary intent" data-tier="single_5" type="button">Get early access — $5</button>
+    </div>
+    <div class="card plan">
+      <h3>5 statements</h3><p class="price">$19 <small>/ 5</small></p>
+      <ul><li>$3.80 per statement</li><li><b>Zero subscription</b></li><li>Credits never expire</li></ul>
+      <button class="btn primary intent" data-tier="pack_19" type="button">Get early access — $19 for 5</button>
+    </div>
+  </div>
+  <p class="fine">Early access: StatementHonest is in a free demand test. Nothing is charged on this page — clicking a plan lets you join the waitlist and tells us which price people want.</p>
+</section>
+
+<section class="card faq">
+  <h2>FAQ</h2>
+  <details><summary>How does the balance check work?</summary><p>We read the opening and closing balances printed on the statement, add up every deposit and withdrawal we extracted, and check that opening + credits − debits equals closing, to the cent. When a running balance is printed, each row is also checked against it.</p></details>
+  <details><summary>Is my statement stored?</summary><p>No. Your PDF is parsed in RAM and immediately discarded, never stored on disk or sent to third-party AI.</p></details>
+  <details><summary>Does it work with QuickBooks and Xero?</summary><p>Yes. The .QBO file is OFX Web Connect format, which QuickBooks imports as a bank statement. The Xero file uses Xero's bank statement CSV columns (Date, Amount, Payee, Description, Reference).</p></details>
+  <details><summary>What about scanned statements?</summary><p>The free preview reads text-based PDFs. Image-only scans are detected and reported honestly; OCR is planned for the full version.</p></details>
+</section>
+</main>
+
+<dialog id="intent-dialog">
+  <form method="dialog" id="intent-form">
+    <h2 id="intent-title">Join early access</h2>
+    <p>StatementHonest early access isn't open for payment yet. Leave your email and we'll let you know when <b id="intent-tier-label">your plan</b> is available. No charge, no subscription.</p>
+    <label>Email <input type="email" id="intent-email" required placeholder="you@example.com" autocomplete="email"></label>
+    <label>I am a…
+      <select id="intent-role"><option value="">Choose (optional)</option><option>Small-business owner</option><option>Bookkeeper / accountant</option><option>Tax preparer</option><option>Personal finances</option><option>Other</option></select>
+    </label>
+    <p class="err" id="intent-err" hidden></p>
+    <div class="dlg-actions"><button class="btn ghost" value="cancel" type="submit">Close</button><button class="btn primary" id="intent-submit" type="button">Join waitlist</button></div>
+    <p class="ok" id="intent-ok" hidden>Thanks — you're on the early-access list.</p>
+  </form>
+</dialog>
+
+<footer>
+  <p>StatementHonest · a free demand-test tool by CedarandComet · Not affiliated with any bank. Bank names are used only to describe supported statement formats.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

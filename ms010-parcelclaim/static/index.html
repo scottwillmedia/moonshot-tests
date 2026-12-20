@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedEx &amp; UPS Late Delivery Refund Finder | ParcelClaim Free Invoice Audit</title>
+<meta name="description" content="Upload your FedEx or UPS billing CSV and find late guaranteed express shipments still inside the 15-day claim window, duplicate charges and fee errors, with copy-paste claim text. Holiday rules applied. Flat fee, not 40-50% of your refunds.">
+<link rel="canonical" href="{{BASE_URL}}/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ParcelClaim: FedEx &amp; UPS Late Delivery Refund Finder">
+<meta property="og:description" content="Free invoice audit: late guaranteed shipments, duplicate billing and fee errors, with days left to file and copy-paste claim text. Processed in memory only.">
+<meta property="og:url" content="{{BASE_URL}}/">
+<meta property="og:site_name" content="ParcelClaim">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ParcelClaim: FedEx &amp; UPS Late Delivery Refund Finder">
+<meta name="twitter:description" content="Find refundable late FedEx/UPS express shipments and billing errors in your invoice CSV. Flat fee instead of 40-50% contingency.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ParcelClaim",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "{{BASE_URL}}/",
+  "description": "Free FedEx and UPS invoice audit that finds late guaranteed express shipments inside the 15-day claim window, duplicate billing and fee errors, and writes copy-paste claim text.",
+  "offers": [
+    {"@type": "Offer", "name": "Free invoice audit (early access)", "price": "0", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "One-off invoice audit (early access)", "price": "19", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Monthly plan up to 500 shipments (early access)", "price": "29", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Monthly plan up to 2,000 shipments (early access)", "price": "49", "priceCurrency": "USD"}
+  ]
+}
+</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">ParcelClaim <span class="tag">Free early-access tool</span></p>
+    <h1>Find FedEx &amp; UPS refunds hiding in your invoices</h1>
+    <p class="lede">Upload a FedEx or UPS billing CSV. ParcelClaim flags <strong>late guaranteed express shipments still inside the 15-day filing window</strong>, duplicate charges and fee errors, applies the 2026 holiday commitment rules, and writes claim text you can paste into the carrier's billing portal.</p>
+    <ul class="trust">
+      <li>Processed in memory only, never stored</li>
+      <li>No carrier login or account access</li>
+      <li>Flat fee, not 40&ndash;50% of your refunds</li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="card" aria-labelledby="audit-h">
+    <h2 id="audit-h">Audit an invoice</h2>
+    <form id="upload-form">
+      <label for="csv" class="filelabel">Choose a FedEx or UPS billing CSV (max 10 MB)</label>
+      <input id="csv" name="file" type="file" accept=".csv,text/csv">
+      <div class="actions">
+        <button type="submit" class="btn primary" id="audit-btn">Audit my invoice</button>
+        <button type="button" class="btn secondary" id="sample-btn">Try the sample December invoice</button>
+        <a class="small" href="/sample.csv" download id="sample-dl">Download the sample CSV</a>
+      </div>
+    </form>
+    <p class="small muted">Tip: export "Billing Data (.csv)" from FedEx Billing Online or the UPS Billing Center. To check late deliveries the file needs committed and actual delivery dates/times (the sample shows the layout). Without them, duplicate and fee checks still run.</p>
+    <p class="privacy"><strong>Privacy:</strong> your CSV is processed in memory only and is never written to disk or stored. We keep anonymous usage counts (page views, uploads, button clicks) and any email you choose to give us.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="report" class="card hidden" aria-labelledby="report-h" tabindex="-1">
+    <h2 id="report-h">Audit report</h2>
+    <p id="sample-note" class="note hidden">Sample data: a realistic peak-season December 2026 invoice with FedEx and UPS shipments. Upload your own CSV to audit real charges.</p>
+    <div id="warnings"></div>
+    <div class="hero">
+      <div>
+        <p class="hero-label">Estimated recoverable refunds</p>
+        <p class="hero-amount" id="total">$0.00</p>
+        <p class="small muted" id="scope"></p>
+      </div>
+      <div class="urgency" id="urgency"></div>
+    </div>
+    <div class="cats" id="cats"></div>
+
+    <h3>Claimable items</h3>
+    <div class="tablewrap"><table id="items"><thead><tr><th>Tracking</th><th>Carrier / service</th><th>Category</th><th class="num">Amount</th><th>Days left</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+
+    <div id="claims"></div>
+
+    <details id="excluded-box">
+      <summary>Expired / excluded shipments (<span id="ex-count">0</span>)</summary>
+      <div class="tablewrap"><table id="excluded"><thead><tr><th>Tracking</th><th>Carrier / service</th><th>Status</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <details id="review-box">
+      <summary>Worth reviewing, not counted in the total (<span id="rv-count">0</span>)</summary>
+      <div class="tablewrap"><table id="review"><thead><tr><th>Tracking</th><th>Carrier / service</th><th class="num">Amount</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <details>
+      <summary>Rules used for this audit</summary>
+      <ul id="rules" class="small"></ul>
+      <p class="small muted">ParcelClaim doesn't file claims or contact carriers. You submit claims yourself, and the carrier decides each one. Delays caused by weather, incorrect addresses or regulatory holds can be excluded.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="price-h" id="pricing">
+    <h2 id="price-h">Flat fee instead of giving away 40&ndash;50% of your refunds</h2>
+    <p>Parcel audit firms typically keep a share of what they recover: Refund Retriever charges 50% / 45% / 40% depending on your spend, and AuditShipment charges 50%. If an audit finds $600 of refunds, a 50% fee is $300. ParcelClaim is planned as a flat fee, so the refund stays yours.</p>
+    <p class="note"><strong>Early access:</strong> ParcelClaim is in a free demand test. Nothing is for sale yet and no payment is taken. Joining the list tells us which plan to build first.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>$19 <span>one-off invoice audit</span></h3>
+        <p>One invoice, full report and claim text.</p>
+        <button class="btn primary intent" data-tier="audit_19">Get early access: $19 audit</button>
+      </div>
+      <div class="plan featured">
+        <h3>$29<span>/mo</span> <span>up to 500 shipments</span></h3>
+        <p>Weekly invoice checks with deadline reminders.</p>
+        <button class="btn primary intent" data-tier="monthly_29">Get early access: $29/mo</button>
+      </div>
+      <div class="plan">
+        <h3>$49<span>/mo</span> <span>up to 2,000 shipments</span></h3>
+        <p>For higher-volume shippers and small 3PLs.</p>
+        <button class="btn primary intent" data-tier="monthly_49">Get early access: $49/mo</button>
+      </div>
+    </div>
+    <form id="waitlist" class="waitlist hidden" aria-labelledby="wl-h">
+      <h3 id="wl-h">Join the early-access list</h3>
+      <p class="small" id="wl-tier"></p>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+      <label for="spm">Shipments per month (optional)</label>
+      <select id="spm" name="shipments_per_month">
+        <option value="">Prefer not to say</option>
+        <option value="under_100">Under 100</option>
+        <option value="100_500">100&ndash;500</option>
+        <option value="500_2000">500&ndash;2,000</option>
+        <option value="over_2000">Over 2,000</option>
+      </select>
+      <button type="submit" class="btn primary">Join the list</button>
+      <p class="small muted">We'll only email you about ParcelClaim early access. No charge, no card needed.</p>
+      <p id="wl-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">How late-delivery refunds work</h2>
+    <ol>
+      <li><strong>Only guaranteed services qualify.</strong> In 2026 that means FedEx First, Priority and Standard Overnight, FedEx 2Day A.M. and International Priority, plus UPS Next Day Air services, 2nd Day Air A.M. and Worldwide Express. Ground, Home Delivery, FedEx 2Day, Express Saver, UPS 2nd Day Air and 3 Day Select are suspended.</li>
+      <li><strong>Holiday timing matters.</strong> From Nov 21, 2026 to Jan 4, 2027, FedEx moves A.M. commitments of 12 p.m. or earlier back by 90 minutes. A Priority Overnight package due at 10:30 and delivered at 11:42 is on time.</li>
+      <li><strong>The clock is short.</strong> FedEx asks for claims within 15 calendar days of the invoice date; UPS generally within 15 days of the scheduled delivery date. Carriers don't flag late packages for you.</li>
+    </ol>
+  </section>
+</main>
+<footer class="wrap small muted">
+  <p>ParcelClaim is an independent tool and is not affiliated with FedEx or UPS. FedEx and UPS are trademarks of their respective owners. Refund amounts are estimates based on billed transportation charges.</p>
+</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
+

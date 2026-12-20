@@ -1,0 +1,66 @@
+:root{--ink:#17202b;--muted:#4d5a6a;--line:#d6dde6;--bg:#f4f6f9;--brand:#123c69;--accent:#0f7b4f;--warn:#8a5a00;--bad:#9b2c1f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px}
+.skip:focus{left:8px;z-index:10}
+.top{background:var(--brand);color:#fff;padding:30px 0 26px}
+.brand{margin:0 0 8px;font-weight:700;letter-spacing:.02em;font-size:1.05rem}
+.tag{font-weight:500;font-size:.78rem;border:1px solid #ffffff88;border-radius:99px;padding:2px 8px;margin-left:6px}
+h1{margin:0 0 10px;font-size:2rem;line-height:1.2}
+.lede{margin:0 0 12px;max-width:780px}
+.trust{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.trust li{background:#ffffff1f;border-radius:99px;padding:4px 12px;font-size:.88rem}
+main{padding-top:20px;padding-bottom:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+h2{margin-top:0;font-size:1.35rem}
+h3{font-size:1.08rem}
+.filelabel{display:block;font-weight:600;margin-bottom:6px}
+input[type=file]{display:block;margin-bottom:12px;max-width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;border-radius:8px;padding:10px 16px;border:2px solid var(--brand);cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.secondary{background:#fff;color:var(--brand)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.small{font-size:.88rem}
+.muted{color:var(--muted)}
+.privacy{background:#eef6f1;border-left:4px solid var(--accent);padding:8px 12px;border-radius:6px;font-size:.92rem}
+.note{background:#fff7e6;border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px}
+#status{min-height:1.2em;color:var(--muted)}
+#status.err{color:var(--bad)}
+.hidden{display:none!important}
+.hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.hero-label{margin:0;color:var(--muted);font-size:.9rem}
+.hero-amount{margin:0;font-size:2.4rem;font-weight:800;color:var(--accent)}
+.urgency{max-width:340px;font-size:.95rem}
+.urgency strong{color:var(--bad)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.cat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cat .v{font-size:1.3rem;font-weight:700}
+.cat .l{font-size:.85rem;color:var(--muted)}
+.tablewrap{overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th.num,td.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.78rem;background:#e8eef6;white-space:nowrap}
+.pill.late_guaranteed{background:#e3f3ea;color:#0d5c3a}
+.pill.duplicate{background:#e8eef6;color:#123c69}
+.pill.fee_error{background:#f3eaf7;color:#5b2a7a}
+.pill.expired{background:#fbe9e7;color:#9b2c1f}
+.claim{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.claim pre{white-space:pre-wrap;word-break:break-word;background:#0f1722;color:#e6edf5;padding:12px;border-radius:8px;font-size:.84rem;max-height:340px;overflow:auto}
+details{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.plan.featured{border-color:var(--brand);box-shadow:0 0 0 2px #123c6922}
+.plan h3{margin:0;font-size:1.6rem}
+.plan h3 span{font-size:.9rem;font-weight:500;color:var(--muted)}
+.plan .btn{margin-top:auto}
+.waitlist{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;max-width:460px}
+.waitlist label{display:block;font-weight:600;margin-top:8px}
+.waitlist input,.waitlist select{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;margin:4px 0 6px}
+.waitlist .btn{margin-top:8px}
+footer{padding-bottom:24px}
+@media (max-width:560px){h1{font-size:1.55rem}.card{padding:16px}.hero-amount{font-size:2rem}.actions .btn{width:100%}}
+

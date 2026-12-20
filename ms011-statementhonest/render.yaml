@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: statementhonest
+    runtime: python
+    plan: free
+    rootDir: ms011-statementhonest
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: METRICS_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

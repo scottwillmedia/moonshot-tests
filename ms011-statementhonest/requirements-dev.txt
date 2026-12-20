@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+pypdfium2==5.15.2  # only to rasterize the scanned-PDF test fixture
