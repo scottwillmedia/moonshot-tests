@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stripe / Shopify to XRechnung 3.0 Validator and 1-Cent VAT Rounding Fixer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202a;--muted:#5b6875;--line:#dde2e8;--brand:#0b5cad;--ok:#157347;--bad:#b42318;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0d1b2a;color:#fff;padding:22px 16px}header .wrap{max-width:1100px;margin:auto}
+h1{font-size:24px;margin:0 0 6px}header p{margin:0;color:#c9d4e0}
+main{max-width:1100px;margin:18px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+button{cursor:pointer;border-radius:7px;border:1px solid var(--line);background:#fff;padding:8px 12px;font:inherit}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.sample{background:#eef4fb;border-color:#c6d9ee;color:#0b3d73}
+textarea{width:100%;min-height:240px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:7px;padding:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:600;font-size:13px}
+.pill.ok{background:#e3f5ea;color:var(--ok)}.pill.bad{background:#fde8e6;color:var(--bad)}.pill.warn{background:#fff4d6;color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid,.plans{grid-template-columns:1fr}}
+pre{background:#0d1b2a;color:#e6edf3;padding:10px;border-radius:7px;overflow:auto;max-height:360px;font-size:12px}
+.sev-error{color:var(--bad);font-weight:600}.sev-warning{color:var(--warn);font-weight:600}.sev-info{color:var(--muted)}
+.plan{border:1px solid var(--line);border-radius:10px;padding:14px}.plan h3{margin:0 0 4px}.price{font-size:26px;font-weight:700}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:10px;max-width:460px;width:100%;padding:20px}
+input[type=email]{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit;margin:8px 0}
+.err{color:var(--bad)}
+footer{max-width:1100px;margin:20px auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Stripe / Shopify &rarr; XRechnung 3.0 Validator &amp; 1-Cent VAT Rounding Fixer</h1>
+<p>Paste a Stripe Invoice JSON, Shopify Order JSON, or EN 16931 / XRechnung UBL XML. Get the official EN 16931 + XRechnung 3.0.2 (KoSIT) rule results, a 1-cent VAT rounding diagnosis, and a corrected XRechnung 3.0.2 UBL 2.1 file. Free.</p>
+</div></header>
+<main>
+<section class="card">
+  <div class="samples">
+    <button class="sample" data-sample="stripe_broken">Load Broken Stripe Invoice with 1-Cent VAT Drift</button>
+    <button class="sample" data-sample="shopify_de_b2b">Load Shopify DE B2B Order</button>
+    <button class="sample" data-sample="xrechnung_sample">Load Sample XRechnung 3.0 XML</button>
+  </div>
+  <textarea id="input" spellcheck="false" placeholder="Paste Stripe Invoice JSON, Shopify Order JSON, or UBL XML here..."></textarea>
+  <div class="row">
+    <button class="primary" id="run">Validate &amp; fix</button>
+    <label class="muted"><input type="file" id="file" accept=".json,.xml,application/json,text/xml,application/xml"> or open a file</label>
+    <span id="status" class="muted"></span>
+  </div>
+  <p class="muted">Stripe and Shopify exports don't contain your own company address, contact or IBAN. To include them, wrap the object like the samples do: <code>{"seller": {"name": ..., "street": ..., "city": ..., "postcode": ..., "country": "DE", "vat_id": ..., "contact_name": ..., "phone": ..., "email": ..., "iban": ...}, "invoice": {...}}</code> (or <code>"order"</code>). Your input is processed on the server to run validation and is not stored.</p>
+</section>
+
+<section class="card" id="results" hidden>
+  <h2 style="margin-top:0">Results <span id="fmt" class="muted"></span></h2>
+  <div class="grid">
+    <div><h3>Before <span id="beforePill" class="pill"></span></h3><div id="rounding"></div><div id="beforeFindings"></div></div>
+    <div><h3>After fix / conversion <span id="afterPill" class="pill"></span></h3><div id="afterFindings"></div><div id="manual"></div></div>
+  </div>
+  <h3>Diff summary</h3>
+  <table id="diff"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody></tbody></table>
+  <div class="row"><button class="primary" id="download">Download XRechnung 3.0.2 UBL XML</button><span class="muted" id="dlnote"></span></div>
+  <details style="margin-top:10px"><summary>Show generated XML</summary><pre id="xml"></pre></details>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">Automate this for every invoice</h2>
+  <p>The paid product is <strong>not available yet</strong>. We're measuring demand before building it. Clicking a plan only adds you to the early-access list; nothing is charged.</p>
+  <div class="plans">
+    <div class="plan"><h3>Starter</h3><div class="price">$49/mo</div>
+      <p>Zero-Touch Stripe/Shopify Webhook API: up to 250 B2B e-invoices/month, KoSIT validation, 1-cent VAT reconciliation, PDF/A-3 delivery. <em>Planned.</em></p>
+      <button class="primary intent" data-tier="starter">$49/mo Zero-Touch Stripe/Shopify Webhook API</button></div>
+    <div class="plan"><h3>Scale</h3><div class="price">$149/mo</div>
+      <p>Up to 2,500 B2B e-invoices/month, DATEV/FEC export, Peppol routing add-on, multi-entity. <em>Planned.</em></p>
+      <button class="primary intent" data-tier="scale">$149/mo Scale</button></div>
+  </div>
+</section>
+</main>
+<footer>
+Validation runs the official KoSIT XRechnung 3.0.2 validator configuration rules (EN 16931 UBL Schematron + XRechnung CIUS Schematron, release 2026-08-31) and the UBL 2.1 XML Schema.
+Note: the official EN 16931 Schematron (BR-CO-17) tolerates VAT differences of up to 1.00, so a 1-cent drift can pass the official rules while still disagreeing with the per-category calculation. This tool reports exact 1-cent differences separately.
+Not tax advice. Rule IDs: payment instructions are BR-DE-1; BR-DE-17 restricts the invoice type code (BT-3).
+</footer>
+
+<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <h3 id="modalTitle" style="margin-top:0">Join the early-access list</h3>
+  <p id="modalText"></p>
+  <form id="emailForm">
+    <input type="email" id="email" placeholder="work email" required>
+    <div class="row"><button class="primary" type="submit">Notify me</button><button type="button" id="closeModal">Close</button></div>
+    <p class="muted">We'll only use this address to contact you about this product.</p>
+    <p id="emailStatus"></p>
+  </form>
+</div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

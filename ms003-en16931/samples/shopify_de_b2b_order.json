@@ -1,0 +1,63 @@
+{
+  "seller": {
+    "name": "Rheinwerk Handels GmbH",
+    "street": "Industriestrasse 8",
+    "city": "Koeln",
+    "postcode": "50667",
+    "country": "DE",
+    "vat_id": "DE811907980",
+    "contact_name": "Buchhaltung",
+    "phone": "+49 221 9876543",
+    "email": "buchhaltung@rheinwerk-handel.example",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX"
+  },
+  "order": {
+    "id": 5901234567890,
+    "admin_graphql_api_id": "gid://shopify/Order/5901234567890",
+    "name": "#2048",
+    "order_number": 2048,
+    "created_at": "2026-12-15T10:24:11+01:00",
+    "processed_at": "2026-12-15T10:24:11+01:00",
+    "currency": "EUR",
+    "presentment_currency": "EUR",
+    "taxes_included": false,
+    "financial_status": "pending",
+    "payment_gateway_names": ["Bank Deposit"],
+    "email": "einkauf@musterfirma.example",
+    "po_number": "PO-2026-1187",
+    "note_attributes": [
+      {"name": "buyer_reference", "value": "PO-2026-1187"},
+      {"name": "USt-IdNr", "value": "DE811115368"}
+    ],
+    "payment_terms": {
+      "payment_terms_name": "Net 14",
+      "payment_terms_type": "net",
+      "due_in_days": 14,
+      "payment_schedules": [{"due_at": "2026-12-29T10:24:11+01:00"}]
+    },
+    "billing_address": {
+      "company": "Musterfirma GmbH",
+      "first_name": "Petra",
+      "last_name": "Beispiel",
+      "address1": "Hauptstrasse 44",
+      "city": "Muenchen",
+      "zip": "80331",
+      "country_code": "DE"
+    },
+    "line_items": [
+      {"id": 1, "title": "Werkbank-Regal 180 cm", "variant_title": "Anthrazit", "quantity": 2, "price": "149.90",
+       "tax_lines": [{"title": "DE MwSt", "rate": 0.19, "price": "56.96"}], "discount_allocations": []},
+      {"id": 2, "title": "Montageset", "quantity": 3, "price": "12.50",
+       "tax_lines": [{"title": "DE MwSt", "rate": 0.19, "price": "7.13"}], "discount_allocations": []}
+    ],
+    "shipping_lines": [
+      {"id": 9, "title": "Spedition", "price": "29.00", "discounted_price": "29.00",
+       "tax_lines": [{"title": "DE MwSt", "rate": 0.19, "price": "5.51"}]}
+    ],
+    "total_line_items_price": "337.30",
+    "subtotal_price": "337.30",
+    "total_tax": "69.60",
+    "total_price": "435.90"
+  }
+}

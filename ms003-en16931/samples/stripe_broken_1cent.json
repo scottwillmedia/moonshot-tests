@@ -1,0 +1,121 @@
+{
+  "seller": {
+    "name": "Nordlicht Software GmbH",
+    "street": "Hafenstrasse 12",
+    "city": "Hamburg",
+    "postcode": "20359",
+    "country": "DE",
+    "vat_id": "DE123456789",
+    "contact_name": "Billing Team",
+    "phone": "+49 40 1234567",
+    "email": "billing@nordlicht-software.example",
+    "iban": "DE89370400440532013000",
+    "bic": "COBADEFFXXX"
+  },
+  "invoice": {
+    "id": "in_1QexampleBroken",
+    "object": "invoice",
+    "number": "NL-2026-0042",
+    "currency": "eur",
+    "created": 1798675200,
+    "effective_at": 1798675200,
+    "due_date": 1801267200,
+    "customer_name": "Beispiel Handel GmbH",
+    "customer_email": "rechnung@beispiel-handel.example",
+    "customer_address": {
+      "line1": "Marktplatz 3",
+      "city": "Berlin",
+      "postal_code": "10115",
+      "country": "DE"
+    },
+    "customer_tax_ids": [
+      {
+        "type": "eu_vat",
+        "value": "DE987654321"
+      }
+    ],
+    "metadata": {
+      "buyer_reference": "PO-77821"
+    },
+    "lines": {
+      "object": "list",
+      "data": [
+        {
+          "id": "il_1",
+          "object": "line_item",
+          "description": "API usage - November (tier 1)",
+          "quantity": 3,
+          "amount": 1001,
+          "amount_excluding_tax": 1001,
+          "taxes": [
+            {
+              "amount": 190,
+              "tax_behavior": "exclusive",
+              "tax_rate_details": {
+                "tax_rate": {
+                  "id": "txr_19",
+                  "percentage": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "il_2",
+          "object": "line_item",
+          "description": "API usage - November (tier 2)",
+          "quantity": 1,
+          "amount": 1001,
+          "amount_excluding_tax": 1001,
+          "taxes": [
+            {
+              "amount": 190,
+              "tax_behavior": "exclusive",
+              "tax_rate_details": {
+                "tax_rate": {
+                  "id": "txr_19",
+                  "percentage": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "il_3",
+          "object": "line_item",
+          "description": "Premium support add-on",
+          "quantity": 1,
+          "amount": 1001,
+          "amount_excluding_tax": 1001,
+          "taxes": [
+            {
+              "amount": 190,
+              "tax_behavior": "exclusive",
+              "tax_rate_details": {
+                "tax_rate": {
+                  "id": "txr_19",
+                  "percentage": 19
+                }
+              }
+            }
+          ],
+          "pricing": {
+            "unit_amount_decimal": "1001"
+          }
+        }
+      ]
+    },
+    "subtotal": 3003,
+    "total_excluding_tax": 3003,
+    "tax": 571,
+    "total_taxes": [
+      {
+        "amount": 571,
+        "tax_behavior": "exclusive"
+      }
+    ],
+    "total": 3573,
+    "amount_due": 3573,
+    "amount_paid": 0
+  }
+}
