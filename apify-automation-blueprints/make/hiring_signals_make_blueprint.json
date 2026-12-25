@@ -1,0 +1,315 @@
+{
+  "name": "Hiring Signals - Weekly target-account hiring watch (Apify to Google Sheets)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:runActorNew",
+      "version": 1,
+      "parameters": {},
+      "filter": null,
+      "mapper": {
+        "actor_search_type": "store",
+        "runSync": true,
+        "actorId": "cVgxcgeS6GQ1JhjTT",
+        "inputBodycVgxcgeS6GQ1JhjTT": "{\n  \"companies\": [\n    \"stripe.com\",\n    \"ramp.com\",\n    \"linear.app\"\n  ],\n  \"watchKeywords\": [\n    \"Salesforce\",\n    \"Snowflake\",\n    \"SOC 2\"\n  ],\n  \"outputMode\": \"companies\",\n  \"trackChanges\": true,\n  \"stateStoreName\": \"hiring-signals-n8n-make\"\n}",
+        "maxTotalChargeUsd": 1
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Run Hiring Signals (sync)"
+        },
+        "expect": [
+          {
+            "name": "actor_search_type",
+            "type": "select",
+            "label": "Search Actors from",
+            "required": true,
+            "validate": {
+              "enum": [
+                "user",
+                "store"
+              ]
+            }
+          },
+          {
+            "name": "runSync",
+            "type": "boolean",
+            "label": "Run synchronously",
+            "required": true
+          },
+          {
+            "name": "build",
+            "type": "text",
+            "label": "Build"
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout"
+          },
+          {
+            "name": "memory",
+            "type": "select",
+            "label": "Memory",
+            "validate": {
+              "enum": [
+                128,
+                256,
+                512,
+                1024,
+                2048,
+                4096,
+                8192,
+                16384,
+                32768
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "type": "select",
+            "label": "Actor",
+            "required": true
+          },
+          {
+            "name": "maxTotalChargeUsd",
+            "type": "number",
+            "label": "Maximum cost per run"
+          },
+          {
+            "name": "maxItems",
+            "type": "hidden",
+            "label": "Maximum charged results"
+          },
+          {
+            "name": "inputBodycVgxcgeS6GQ1JhjTT",
+            "type": "text",
+            "label": "Input JSON",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Only if the run succeeded",
+        "conditions": [
+          [
+            {
+              "a": "{{1.status}}",
+              "b": "SUCCEEDED",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "datasetId": "{{1.defaultDatasetId}}",
+        "type": "clean",
+        "format": "json",
+        "limit": "10000"
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Get dataset items"
+        },
+        "expect": [
+          {
+            "name": "datasetId",
+            "type": "text",
+            "label": "Dataset ID",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "select",
+            "label": "Data transformation",
+            "required": true,
+            "validate": {
+              "enum": [
+                "clean",
+                "simplified",
+                "none"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "type": "select",
+            "label": "Format",
+            "required": true,
+            "validate": {
+              "enum": [
+                "json",
+                "csv",
+                "html",
+                "xml",
+                "rss",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "type": "uinteger",
+            "label": "Limit",
+            "validate": {
+              "max": 100000,
+              "min": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "mode": "select",
+        "insertUnformatted": false,
+        "valueInputOption": "USER_ENTERED",
+        "insertDataOption": "INSERT_ROWS",
+        "from": "drive",
+        "spreadsheetId": "YOUR_GOOGLE_SHEET_ID",
+        "sheetId": "Hiring signals",
+        "includesHeaders": true,
+        "useColumnHeaders": false,
+        "values": {
+          "0": "{{2.company}}",
+          "1": "{{2.domain}}",
+          "2": "{{2.found}}",
+          "3": "{{2.ats}}",
+          "4": "{{2.openJobs}}",
+          "5": "{{2.newJobsLast7Days}}",
+          "6": "{{2.newJobsRecent}}",
+          "7": "{{2.newSinceLastRun}}",
+          "8": "{{2.closedSinceLastRun}}",
+          "9": "{{2.openJobsTrend}}",
+          "10": "{{2.hiringIntensity}}",
+          "11": "{{2.topRoleFamily}}",
+          "12": "{{2.remoteShare}}",
+          "13": "{{join(map(2.keywordMatches; \"keyword\"); \"; \")}}",
+          "14": "{{join(map(2.techMentions; \"name\"); \"; \")}}",
+          "15": "{{join(2.summary; \"; \")}}",
+          "16": "{{2.boardUrl}}",
+          "17": "{{2.checkedAt}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Add row to Google Sheets"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Google Sheets connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ]
+      },
+      "filter": {
+        "name": "Only company rows",
+        "conditions": [
+          [
+            {
+              "a": "{{2.rowType}}",
+              "b": "company",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": [
+      {
+        "moduleIds": [
+          1
+        ],
+        "content": "<p><strong>Hiring Signals: Weekly target-account hiring watch</strong></p><p>Weekly watch of target accounts' public job boards (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters): open roles, new and closed postings since last run, and mentions of the tools you sell.</p><p><strong>Setup:</strong> choose your own Apify connection in modules 1 and 2. Replace the sample input with your own.</p><p>Replace 'companies' with your target accounts (website, careers URL or ATS slug like 'greenhouse:stripe') and 'watchKeywords' with the tools or topics that signal a need for your product. Keep 'stateStoreName' stable so week-over-week changes are tracked.</p><p><strong>Cost (live pay-per-event prices):</strong> US$0.02 per company signal + US$0.001 per job row (only if outputMode includes jobs) + US$0.00005 start; companies with no readable board are free. Minimum max-cost per run US$0.20. Maximum cost per run is set to US$1.</p><p>Run synchronously = Yes. Make waits for the Actor to finish (about 120 s limit). If your runs take longer, use the async variant.</p>"
+      },
+      {
+        "moduleIds": [
+          3
+        ],
+        "content": "<p>Choose your Google connection, spreadsheet and sheet tab (suggested tab name: Hiring signals). Add a header row first.</p><p>Columns A onward: company, domain, found, ats, openJobs, newJobsLast7Days, newJobsRecent, newSinceLastRun, closedSinceLastRun, openJobsTrend, hiringIntensity, topRoleFamily, remoteShare, keywordMatches, topTechMentions, summary, boardUrl, checkedAt</p><p>Filter keeps company signal rows only.</p>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "name": "eBay Sold Price Checker - Sold-price report from your own sales export (Apify to Google Sheets)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:runActorNew",
+      "version": 1,
+      "parameters": {},
+      "filter": null,
+      "mapper": {
+        "actor_search_type": "store",
+        "runSync": true,
+        "actorId": "S64HnyJNHfnfRnmhL",
+        "inputBodyS64HnyJNHfnfRnmhL": "{\n  \"soldDataUrl\": \"https://api.apify.com/v2/key-value-stores/430TjBy5nIwhnThL3/records/ebay-example-sold-data.csv\",\n  \"currency\": \"USD\"\n}",
+        "maxTotalChargeUsd": 1
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Run eBay Sold Price Checker (sync)"
+        },
+        "expect": [
+          {
+            "name": "actor_search_type",
+            "type": "select",
+            "label": "Search Actors from",
+            "required": true,
+            "validate": {
+              "enum": [
+                "user",
+                "store"
+              ]
+            }
+          },
+          {
+            "name": "runSync",
+            "type": "boolean",
+            "label": "Run synchronously",
+            "required": true
+          },
+          {
+            "name": "build",
+            "type": "text",
+            "label": "Build"
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout"
+          },
+          {
+            "name": "memory",
+            "type": "select",
+            "label": "Memory",
+            "validate": {
+              "enum": [
+                128,
+                256,
+                512,
+                1024,
+                2048,
+                4096,
+                8192,
+                16384,
+                32768
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "type": "select",
+            "label": "Actor",
+            "required": true
+          },
+          {
+            "name": "maxTotalChargeUsd",
+            "type": "number",
+            "label": "Maximum cost per run"
+          },
+          {
+            "name": "maxItems",
+            "type": "hidden",
+            "label": "Maximum charged results"
+          },
+          {
+            "name": "inputBodyS64HnyJNHfnfRnmhL",
+            "type": "text",
+            "label": "Input JSON",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Only if the run succeeded",
+        "conditions": [
+          [
+            {
+              "a": "{{1.status}}",
+              "b": "SUCCEEDED",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "datasetId": "{{1.defaultDatasetId}}",
+        "type": "clean",
+        "format": "json",
+        "limit": "10000"
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Get dataset items"
+        },
+        "expect": [
+          {
+            "name": "datasetId",
+            "type": "text",
+            "label": "Dataset ID",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "select",
+            "label": "Data transformation",
+            "required": true,
+            "validate": {
+              "enum": [
+                "clean",
+                "simplified",
+                "none"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "type": "select",
+            "label": "Format",
+            "required": true,
+            "validate": {
+              "enum": [
+                "json",
+                "csv",
+                "html",
+                "xml",
+                "rss",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "type": "uinteger",
+            "label": "Limit",
+            "validate": {
+              "max": 100000,
+              "min": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "mode": "select",
+        "insertUnformatted": false,
+        "valueInputOption": "USER_ENTERED",
+        "insertDataOption": "INSERT_ROWS",
+        "from": "drive",
+        "spreadsheetId": "YOUR_GOOGLE_SHEET_ID",
+        "sheetId": "Sold price report",
+        "includesHeaders": true,
+        "useColumnHeaders": false,
+        "values": {
+          "0": "{{2.searchName}}",
+          "1": "{{2.currency}}",
+          "2": "{{2.listingsRead}}",
+          "3": "{{2.listingsUsed}}",
+          "4": "{{2.median}}",
+          "5": "{{2.p25}}",
+          "6": "{{2.p75}}",
+          "7": "{{2.min}}",
+          "8": "{{2.max}}",
+          "9": "{{2.confidence}}",
+          "10": "{{2.sellThrough.percent}}",
+          "11": "{{2.guidance.quickSale}}",
+          "12": "{{2.guidance.fairPrice}}",
+          "13": "{{2.guidance.patient}}",
+          "14": "{{2.sold.trend.percentPer30Days}}",
+          "15": "{{join(2.highlights; \"; \")}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Add row to Google Sheets"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Google Sheets connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ]
+      },
+      "filter": {
+        "name": "Only price-report rows",
+        "conditions": [
+          [
+            {
+              "a": "{{2.rowType}}",
+              "b": "price-report",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": [
+      {
+        "moduleIds": [
+          1
+        ],
+        "content": "<p><strong>eBay Sold Price Checker: Sold-price report from your own sales export</strong></p><p>Turn your own eBay Seller Hub sales export (CSV) into a sold-price report per product: median, typical range, sell-through and suggested quick-sale / fair / patient prices.</p><p><strong>Setup:</strong> choose your own Apify connection in modules 1 and 2. Replace the sample input with your own.</p><p>The sample uses a public example CSV. Replace 'soldDataUrl' with a direct link to your own exported sales CSV (it needs a price column; a Search/Product/Group column gives one report per product), or paste CSV text into 'soldDataCsv'. The Actor only analyses data you provide; it does not read eBay pages.</p><p><strong>Cost (live pay-per-event prices):</strong> US$0.05 per price report + US$0.001 per listing row (only if 'includeListingRows' is on) + US$0.00005 start; an empty input runs a free demo. Minimum max-cost per run US$0.50. Maximum cost per run is set to US$1.</p><p>Run synchronously = Yes. Make waits for the Actor to finish (about 120 s limit). If your runs take longer, use the async variant.</p>"
+      },
+      {
+        "moduleIds": [
+          3
+        ],
+        "content": "<p>Choose your Google connection, spreadsheet and sheet tab (suggested tab name: Sold price report). Add a header row first.</p><p>Columns A onward: searchName, currency, listingsRead, listingsUsed, median, p25, p75, min, max, confidence, sellThroughPercent, quickSalePrice, fairPrice, patientPrice, trendPercentPer30Days, highlights</p><p>Filter keeps price-report rows only.</p>"
+      }
+    ]
+  }
+}

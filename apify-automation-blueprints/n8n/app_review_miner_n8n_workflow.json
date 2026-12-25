@@ -1,0 +1,275 @@
+{
+  "name": "App Review Miner - Weekly new-review digest (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## App Review Miner - Weekly new-review digest\n\nWeekly digest of new public reviews for Firefox add-ons or WordPress plugins (yours or competitors'): sentiment, complaint category and feature requests.\n\n**Setup**\n1. Install the community node **@apify/n8n-nodes-apify** (Settings > Community nodes).\n2. Open both Apify nodes and pick your own Apify credential (the placeholder credential here is empty).\n3. Edit the Actor input in **Run Actor** if needed.\n4. Test with **Run now (manual)** before turning on the schedule.\n\n**Input:** Replace 'apps' with the add-on or plugin links (or slugs) you follow. With outputMode 'new', the first run returns all reviews in the date range and later runs return only reviews not seen before. Keep 'trackingName' stable.\n\n**Cost (live pay-per-event prices):** US$0.001 per review analysed + US$0.10 per app insights report + US$0.00005 start. Minimum max-cost per run US$0.50. 'Max cost per run' is set to US$1 as a safety cap.\n\nOutput: one flat row per result, written to a CSV file named `app_review_miner.csv`. To write to Google Sheets instead, replace **Convert to CSV** with a Google Sheets *Append row* node.",
+        "height": 560,
+        "width": 520,
+        "color": 5
+      },
+      "id": "06f642a9-f0cb-5c58-8ab9-a33eb9001beb",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "759b8160-8675-5d6b-9793-936013946624",
+      "name": "Run now (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0,
+              "triggerAtDay": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "id": "6afa6e9f-589e-5ac2-b194-0314a027456e",
+      "name": "Schedule (weekly, Monday 07:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -460,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "frvc0GBBkRgoHLeYh",
+          "mode": "id"
+        },
+        "actorInputMode": "json",
+        "customBody": "{\n  \"apps\": [\n    \"https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/\",\n    \"firefox:adblock-plus\"\n  ],\n  \"maxReviewsPerApp\": 50,\n  \"dateFrom\": \"180 days\",\n  \"includeInsights\": true,\n  \"outputMode\": \"new\",\n  \"trackChanges\": true,\n  \"trackingName\": \"n8n-make-review-watch\"\n}",
+        "waitForFinish": true,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "3ed29ba5-1036-5b26-9226-73fabef6bd5b",
+      "name": "Run Actor: App Review Miner",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        380
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "PLACEHOLDER_APIFY_CREDENTIAL",
+          "name": "Apify API (add your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5b20deca-11d9-59da-b915-cb48608e8dfc",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1aa7bed2-9d0d-5e7d-bf11-cbc51bd1e932",
+      "name": "Check run succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        130,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "operation": "Get items",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "offset": 0,
+        "limit": 10000,
+        "options": {}
+      },
+      "id": "540f5b0e-9955-5bc5-bfa2-73ee4bb7006a",
+      "name": "Get dataset items",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "PLACEHOLDER_APIFY_CREDENTIAL",
+          "name": "Apify API (add your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Actor run {{ $json.id }} ended with status {{ $json.status }}: {{ $json.statusMessage }}"
+      },
+      "id": "3dc9039c-51b1-5398-9fc4-12445930ce04",
+      "name": "Stop: run did not succeed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        420,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Helpers: read nested fields and turn lists/objects into spreadsheet-friendly text.\nconst get = (o, p) => p.split('.').reduce((a, k) => (a === null || a === undefined ? undefined : a[k]), o);\nconst list = (v) => Array.isArray(v) ? v.map(x => (x && typeof x === 'object') ? (x.label ?? x.name ?? x.keyword ?? x.topic ?? x.domain ?? JSON.stringify(x)) : x).join('; ') : (v ?? '');\nconst cell = (v) => (v === null || v === undefined) ? '' : (typeof v === 'object' ? (Array.isArray(v) ? list(v) : JSON.stringify(v)) : v);\n\n// Keep review rows only (app-insights and benchmark rows are dropped).\nconst rows = $input.all().map(i => i.json).filter(r => r.rowType === 'review');\nreturn rows.map(r => ({ json: {\n  \"app\": cell(get(r, 'app')),\n  \"source\": cell(get(r, 'source')),\n  \"date\": cell(get(r, 'date')),\n  \"rating\": cell(get(r, 'rating')),\n  \"recommended\": cell(get(r, 'recommended')),\n  \"sentimentLabel\": cell(get(r, 'sentimentLabel')),\n  \"sentimentScore\": cell(get(r, 'sentimentScore')),\n  \"title\": cell(get(r, 'title')),\n  \"text\": cell(get(r, 'text')),\n  \"version\": cell(get(r, 'version')),\n  \"topics\": list(r.topics),\n  \"isComplaint\": cell(get(r, 'isComplaint')),\n  \"complaintCategory\": cell(get(r, 'complaintCategory')),\n  \"isFeatureRequest\": cell(get(r, 'isFeatureRequest')),\n  \"requestText\": cell(get(r, 'requestText')),\n  \"isNew\": cell(get(r, 'isNew')),\n  \"reviewUrl\": cell(get(r, 'reviewUrl')),\n} }));"
+      },
+      "id": "5c0766d7-0eca-546b-93c8-2c8af476a5f6",
+      "name": "Flatten rows for a sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "app_review_miner.csv",
+          "headerRow": true
+        }
+      },
+      "id": "42f92d8e-3146-50ba-974f-379a291fd992",
+      "name": "Convert to CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Run now (manual)": {
+      "main": [
+        [
+          {
+            "node": "Run Actor: App Review Miner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule (weekly, Monday 07:00)": {
+      "main": [
+        [
+          {
+            "node": "Run Actor: App Review Miner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Actor: App Review Miner": {
+      "main": [
+        [
+          {
+            "node": "Check run succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run succeeded": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: run did not succeed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Flatten rows for a sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten rows for a sheet": {
+      "main": [
+        [
+          {
+            "node": "Convert to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

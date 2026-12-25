@@ -1,0 +1,430 @@
+{
+  "name": "Competitor Ad Tracker - Weekly competitor ad changes (Apify to Google Sheets) [async variant for long runs]",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:runActorNew",
+      "version": 1,
+      "parameters": {},
+      "filter": null,
+      "mapper": {
+        "actor_search_type": "store",
+        "runSync": false,
+        "actorId": "THyxyKjpMv4JlNxTc",
+        "inputBodyTHyxyKjpMv4JlNxTc": "{\n  \"competitors\": [\n    \"Nike\",\n    \"Adidas\"\n  ],\n  \"platforms\": [\n    \"google\",\n    \"microsoft\"\n  ],\n  \"dateFrom\": \"90 days\",\n  \"maxAdsPerCompetitor\": 15,\n  \"outputMode\": \"all\",\n  \"trackChanges\": true,\n  \"includeCompetitorSummary\": true,\n  \"trackingName\": \"n8n-make-ad-watch\"\n}",
+        "maxTotalChargeUsd": 2
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Run Competitor Ad Tracker (async start)"
+        },
+        "expect": [
+          {
+            "name": "actor_search_type",
+            "type": "select",
+            "label": "Search Actors from",
+            "required": true,
+            "validate": {
+              "enum": [
+                "user",
+                "store"
+              ]
+            }
+          },
+          {
+            "name": "runSync",
+            "type": "boolean",
+            "label": "Run synchronously",
+            "required": true
+          },
+          {
+            "name": "build",
+            "type": "text",
+            "label": "Build"
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout"
+          },
+          {
+            "name": "memory",
+            "type": "select",
+            "label": "Memory",
+            "validate": {
+              "enum": [
+                128,
+                256,
+                512,
+                1024,
+                2048,
+                4096,
+                8192,
+                16384,
+                32768
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "type": "select",
+            "label": "Actor",
+            "required": true
+          },
+          {
+            "name": "maxTotalChargeUsd",
+            "type": "number",
+            "label": "Maximum cost per run"
+          },
+          {
+            "name": "maxItems",
+            "type": "hidden",
+            "label": "Maximum charged results"
+          },
+          {
+            "name": "inputBodyTHyxyKjpMv4JlNxTc",
+            "type": "text",
+            "label": "Input JSON",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "proxyKeychain": "",
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/actor-runs/{{1.id}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "queryParameters": [
+          {
+            "name": "waitForFinish",
+            "value": "60"
+          }
+        ],
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "timeout": "300"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Wait for run to finish (1/3, up to 60 s)"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "proxyKeychain": "",
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/actor-runs/{{1.id}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "queryParameters": [
+          {
+            "name": "waitForFinish",
+            "value": "60"
+          }
+        ],
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "timeout": "300"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Wait for run to finish (2/3, up to 60 s)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "proxyKeychain": "",
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/actor-runs/{{1.id}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_API_TOKEN"
+          }
+        ],
+        "queryParameters": [
+          {
+            "name": "waitForFinish",
+            "value": "60"
+          }
+        ],
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "requestCompressedContent": true,
+        "timeout": "300"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Wait for run to finish (3/3, up to 60 s)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {},
+      "filter": {
+        "name": "Only if the run succeeded",
+        "conditions": [
+          [
+            {
+              "a": "{{6.data.status}}",
+              "b": "SUCCEEDED",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "datasetId": "{{6.data.defaultDatasetId}}",
+        "type": "clean",
+        "format": "json",
+        "limit": "10000"
+      },
+      "metadata": {
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Apify connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "apify"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Get dataset items"
+        },
+        "expect": [
+          {
+            "name": "datasetId",
+            "type": "text",
+            "label": "Dataset ID",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "select",
+            "label": "Data transformation",
+            "required": true,
+            "validate": {
+              "enum": [
+                "clean",
+                "simplified",
+                "none"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "type": "select",
+            "label": "Format",
+            "required": true,
+            "validate": {
+              "enum": [
+                "json",
+                "csv",
+                "html",
+                "xml",
+                "rss",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "type": "uinteger",
+            "label": "Limit",
+            "validate": {
+              "max": 100000,
+              "min": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "mode": "select",
+        "insertUnformatted": false,
+        "valueInputOption": "USER_ENTERED",
+        "insertDataOption": "INSERT_ROWS",
+        "from": "drive",
+        "spreadsheetId": "YOUR_GOOGLE_SHEET_ID",
+        "sheetId": "Competitor ads",
+        "includesHeaders": true,
+        "useColumnHeaders": false,
+        "values": {
+          "0": "{{2.competitor}}",
+          "1": "{{2.platform}}",
+          "2": "{{2.advertiserName}}",
+          "3": "{{2.change}}",
+          "4": "{{2.status}}",
+          "5": "{{2.format}}",
+          "6": "{{2.headline}}",
+          "7": "{{2.body}}",
+          "8": "{{2.callToAction}}",
+          "9": "{{2.landingDomain}}",
+          "10": "{{2.firstShown}}",
+          "11": "{{2.lastShown}}",
+          "12": "{{2.daysRunning}}",
+          "13": "{{join(2.changedFields; \"; \")}}",
+          "14": "{{2.adUrl}}",
+          "15": "{{2.previewImageUrl}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Add row to Google Sheets"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "label": "Google Sheets connection (choose your own)",
+              "data": {
+                "scoped": "true",
+                "connection": "google"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ]
+      },
+      "filter": {
+        "name": "Only ad rows",
+        "conditions": [
+          [
+            {
+              "a": "{{2.rowType}}",
+              "b": "ad",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": [
+      {
+        "moduleIds": [
+          1
+        ],
+        "content": "<p><strong>Competitor Ad Tracker: Weekly competitor ad changes</strong></p><p>Weekly log of competitors' ads in the Google, Microsoft (Bing) and Snapchat ad libraries, marking which ads are new, changed, ended or reactivated since the last run.</p><p><strong>Setup:</strong> choose your own Apify connection in modules 1 and 2. Replace the sample input with your own.</p><p>Replace 'competitors' with the brands or websites you watch. Bing and Snapchat only publish ads shown in the EU/EEA. Meta needs your own Meta Ad Library token in 'metaAccessToken'. Keep 'trackingName' stable so changes are tracked between runs.</p><p><strong>Cost (live pay-per-event prices):</strong> US$0.003 per ad record + US$0.01 per competitor brief + US$0.00005 start. Minimum max-cost per run US$0.50. Maximum cost per run is set to US$2.</p><p>Run synchronously = No. Modules 4-6 call GET /v2/actor-runs/{runId}?waitForFinish=60 (up to 60 s each, about 3 minutes total). Put your Apify API token in the Authorization header in place of YOUR_APIFY_API_TOKEN.</p>"
+      },
+      {
+        "moduleIds": [
+          3
+        ],
+        "content": "<p>Choose your Google connection, spreadsheet and sheet tab (suggested tab name: Competitor ads). Add a header row first.</p><p>Columns A onward: competitor, platform, advertiserName, change, status, format, headline, body, callToAction, landingDomain, firstShown, lastShown, daysRunning, changedFields, adUrl, previewImageUrl</p><p>Filter keeps ad rows only (the per-competitor brief rows are dropped).</p>"
+      }
+    ]
+  }
+}

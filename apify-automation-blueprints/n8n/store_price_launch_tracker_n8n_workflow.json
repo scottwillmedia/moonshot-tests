@@ -1,0 +1,272 @@
+{
+  "name": "Store Price & Launch Tracker - Daily competitor store price and launch watch (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Store Price & Launch Tracker - Daily competitor store price and launch watch\n\nDaily watch of competitor online stores (Shopify storefronts): price changes, new launches, restocks and sold-out products since the last run.\n\n**Setup**\n1. Install the community node **@apify/n8n-nodes-apify** (Settings > Community nodes).\n2. Open both Apify nodes and pick your own Apify credential (the placeholder credential here is empty).\n3. Edit the Actor input in **Run Actor** if needed.\n4. Test with **Run now (manual)** before turning on the schedule.\n\n**Input:** Replace 'stores' with the store domains you watch (or a collection URL to watch one collection). The first run stores the baseline catalogue; later runs return only changes. Keep 'trackingName' stable.\n\n**Cost (live pay-per-event prices):** US$0.002 per product row + US$0.05 per store report + US$0.00005 start. Minimum max-cost per run US$1.00. 'Max cost per run' is set to US$2 as a safety cap.\n\nOutput: one flat row per result, written to a CSV file named `store_price_launch_tracker.csv`. To write to Google Sheets instead, replace **Convert to CSV** with a Google Sheets *Append row* node.",
+        "height": 560,
+        "width": 520,
+        "color": 5
+      },
+      "id": "ea921b41-a0b4-590d-b2b6-ecca399ce593",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f0907015-ee36-5bb1-bb68-a90b1763c305",
+      "name": "Run now (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "426d4108-763f-5aeb-8056-29ce36763aa2",
+      "name": "Schedule (daily, 07:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -460,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Actors",
+        "operation": "Run actor",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "nwiUQ3OCX8ft2VaDY",
+          "mode": "id"
+        },
+        "actorInputMode": "json",
+        "customBody": "{\n  \"stores\": [\n    \"www.allbirds.com\",\n    \"kith.com\"\n  ],\n  \"maxProductsPerStore\": 100,\n  \"outputMode\": \"changes\",\n  \"trackChanges\": true,\n  \"includeStoreReport\": true,\n  \"trackingName\": \"n8n-make-price-watch\"\n}",
+        "waitForFinish": true,
+        "maxTotalChargeUsd": 2,
+        "build": ""
+      },
+      "id": "328e96ab-14c5-5a98-8d64-8c101adda7ba",
+      "name": "Run Actor: Store Price & Launch Tracker",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        380
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "PLACEHOLDER_APIFY_CREDENTIAL",
+          "name": "Apify API (add your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c4b11770-c4d0-5326-bc4d-32b6bc39134d",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "466fa686-041a-5729-bafc-0ccb0def37d3",
+      "name": "Check run succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        130,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "operation": "Get items",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "offset": 0,
+        "limit": 10000,
+        "options": {}
+      },
+      "id": "8a1f2868-9606-5d3a-bfe6-ebcc8e465517",
+      "name": "Get dataset items",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "PLACEHOLDER_APIFY_CREDENTIAL",
+          "name": "Apify API (add your own)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Actor run {{ $json.id }} ended with status {{ $json.status }}: {{ $json.statusMessage }}"
+      },
+      "id": "10dbcff3-7a3a-518b-b891-e0521854fc78",
+      "name": "Stop: run did not succeed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        420,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Helpers: read nested fields and turn lists/objects into spreadsheet-friendly text.\nconst get = (o, p) => p.split('.').reduce((a, k) => (a === null || a === undefined ? undefined : a[k]), o);\nconst list = (v) => Array.isArray(v) ? v.map(x => (x && typeof x === 'object') ? (x.label ?? x.name ?? x.keyword ?? x.topic ?? x.domain ?? JSON.stringify(x)) : x).join('; ') : (v ?? '');\nconst cell = (v) => (v === null || v === undefined) ? '' : (typeof v === 'object' ? (Array.isArray(v) ? list(v) : JSON.stringify(v)) : v);\n\n// Keep product rows only (store-report and benchmark rows are dropped).\nconst rows = $input.all().map(i => i.json).filter(r => r.rowType === 'product');\nreturn rows.map(r => ({ json: {\n  \"store\": cell(get(r, 'store')),\n  \"changeType\": cell(get(r, 'changeType')),\n  \"changeFlags\": list(r.changeFlags),\n  \"title\": cell(get(r, 'title')),\n  \"vendor\": cell(get(r, 'vendor')),\n  \"productType\": cell(get(r, 'productType')),\n  \"priceMin\": cell(get(r, 'priceMin')),\n  \"previousPriceMin\": cell(get(r, 'previousPriceMin')),\n  \"priceChangePercent\": cell(get(r, 'priceChangePercent')),\n  \"onSale\": cell(get(r, 'onSale')),\n  \"discountPercent\": cell(get(r, 'discountPercent')),\n  \"available\": cell(get(r, 'available')),\n  \"recentLaunch\": cell(get(r, 'recentLaunch')),\n  \"publishedAt\": cell(get(r, 'publishedAt')),\n  \"currency\": cell(get(r, 'currency')),\n  \"url\": cell(get(r, 'url')),\n} }));"
+      },
+      "id": "ca3647bc-26b6-58ea-a3ed-248d97ed62e1",
+      "name": "Flatten rows for a sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "store_price_launch_tracker.csv",
+          "headerRow": true
+        }
+      },
+      "id": "7d39ad16-6738-5ad9-b2f8-113de3ba599c",
+      "name": "Convert to CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Run now (manual)": {
+      "main": [
+        [
+          {
+            "node": "Run Actor: Store Price & Launch Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule (daily, 07:00)": {
+      "main": [
+        [
+          {
+            "node": "Run Actor: Store Price & Launch Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Actor: Store Price & Launch Tracker": {
+      "main": [
+        [
+          {
+            "node": "Check run succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run succeeded": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: run did not succeed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Flatten rows for a sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten rows for a sheet": {
+      "main": [
+        [
+          {
+            "node": "Convert to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
